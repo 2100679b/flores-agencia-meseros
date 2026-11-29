@@ -6,6 +6,11 @@ document.addEventListener('DOMContentLoaded', () => {
         { numero: "524433514415", texto: "443 351 4415", nombre: "Maritza" },
         { numero: "524432644814", texto: "443 264 4814", nombre: "Mario" }
     ];
+
+    // Cambia "Hola, ..." por "Hola Maritza, ..." / "Hola Mario, ..." según a quién se escriba
+    function personalizar(mensaje, nombre) {
+        return mensaje.replace(/^Hola( [^,\n]*)?,/, `Hola ${nombre},`);
+    }
     const MENSAJE_AMABLE = "Hola, quiero contratar su servicio";
     const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
                    "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
@@ -58,7 +63,11 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('a[href^="https://wa.me/"]').forEach(enlace => {
         const href = enlace.getAttribute('href');
         if (!href.includes('?text=')) {
-            enlace.setAttribute('href', `${href}?text=${encodeURIComponent(MENSAJE_AMABLE)}`);
+            const persona = NUMEROS.find(n => href.includes('wa.me/' + n.numero));
+            const saludo = (enlace.hasAttribute('data-directo') && persona)
+                ? personalizar(MENSAJE_AMABLE, persona.nombre)
+                : MENSAJE_AMABLE;
+            enlace.setAttribute('href', `${href}?text=${encodeURIComponent(saludo)}`);
         }
     });
 
@@ -115,7 +124,7 @@ document.addEventListener('DOMContentLoaded', () => {
         NUMEROS.forEach(n => {
             const a = document.createElement('a');
             a.className = 'btn btn-whatsapp';
-            a.href = `https://wa.me/${n.numero}?text=${encodeURIComponent(mensaje)}`;
+            a.href = `https://wa.me/${n.numero}?text=${encodeURIComponent(personalizar(mensaje, n.nombre))}`;
             a.target = '_blank';
             a.rel = 'noopener noreferrer';
             a.textContent = 'Escribirle a ' + n.nombre;
