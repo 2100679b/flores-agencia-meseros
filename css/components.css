@@ -1417,3 +1417,84 @@ footer {
         background-color: var(--accent-color);
     }
 }
+
+/* ==========================================
+   15. SELECTOR DE NÚMERO DE WHATSAPP
+   ========================================== */
+body.modal-open {
+    overflow: hidden;
+}
+
+.wa-chooser {
+    position: fixed;
+    inset: 0;
+    z-index: 3500;
+    background-color: rgba(20, 8, 12, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.wa-chooser-box {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    background-color: var(--bg-white);
+    border-top: 5px solid var(--accent-color);
+    border-radius: 14px;
+    padding: 34px 26px 26px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+}
+
+.wa-chooser-box h3 {
+    color: var(--primary-color);
+    font-size: 1.35rem;
+    margin-bottom: 8px;
+}
+
+.wa-chooser-box p {
+    color: var(--text-muted);
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+}
+
+.wa-chooser-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.wa-chooser-options .btn {
+    width: 100%;
+}
+
+.wa-chooser-close {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 1.7rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.wa-chooser-close:hover {
+    background-color: var(--bg-soft);
+}
+
+@media (prefers-color-scheme: dark) {
+    .wa-chooser-box {
+        background-color: #221a1e;
+    }
+
+    .wa-chooser-box h3 {
+        color: #f3e9dc;
+    }
+}

@@ -1,7 +1,11 @@
 // whatsapp.js - Enlaces de WhatsApp y formulario de contacto (validación + sugerencias de ubicación)
 
 document.addEventListener('DOMContentLoaded', () => {
-    const NUMERO_WHATSAPP = "524433514415";
+    // Números del negocio: el cliente elige a cuál escribir
+    const NUMEROS = [
+        { numero: "524433514415", texto: "443 351 4415" },
+        { numero: "524432644814", texto: "443 264 4814" }
+    ];
     const MENSAJE_AMABLE = "Hola, quiero contratar su servicio";
     const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
                    "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
@@ -58,7 +62,93 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // 2. Formulario de contacto
+    // 2. Selector de número: al tocar cualquier botón de WhatsApp, el cliente elige a cuál número escribir
+    let selectorAbierto = null;
+    let focoPrevio = null;
+
+    function cerrarSelector() {
+        if (!selectorAbierto) return;
+        selectorAbierto.remove();
+        selectorAbierto = null;
+        document.body.classList.remove('modal-open');
+        document.removeEventListener('keydown', teclaSelector);
+        if (focoPrevio && focoPrevio.focus) focoPrevio.focus();
+    }
+
+    function teclaSelector(e) {
+        if (e.key === 'Escape') {
+            cerrarSelector();
+        } else if (e.key === 'Tab' && selectorAbierto) {
+            const enfocables = selectorAbierto.querySelectorAll('button, a[href]');
+            if (!enfocables.length) return;
+            const primero = enfocables[0];
+            const ultimo = enfocables[enfocables.length - 1];
+            if (e.shiftKey && document.activeElement === primero) {
+                e.preventDefault();
+                ultimo.focus();
+            } else if (!e.shiftKey && document.activeElement === ultimo) {
+                e.preventDefault();
+                primero.focus();
+            }
+        }
+    }
+
+    function abrirSelector(mensaje, titulo) {
+        cerrarSelector();
+        focoPrevio = document.activeElement;
+
+        const capa = document.createElement('div');
+        capa.className = 'wa-chooser';
+        capa.setAttribute('role', 'dialog');
+        capa.setAttribute('aria-modal', 'true');
+        capa.setAttribute('aria-labelledby', 'wa-chooser-title');
+        capa.innerHTML =
+            '<div class="wa-chooser-box">' +
+                '<button type="button" class="wa-chooser-close" aria-label="Cerrar">&times;</button>' +
+                '<h3 id="wa-chooser-title"></h3>' +
+                '<p>Elige el número al que quieres escribir:</p>' +
+                '<div class="wa-chooser-options"></div>' +
+            '</div>';
+        capa.querySelector('h3').textContent = titulo || '¿A cuál número quieres escribir?';
+
+        const opciones = capa.querySelector('.wa-chooser-options');
+        NUMEROS.forEach(n => {
+            const a = document.createElement('a');
+            a.className = 'btn btn-whatsapp';
+            a.href = `https://wa.me/${n.numero}?text=${encodeURIComponent(mensaje)}`;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.textContent = 'Escribir al ' + n.texto;
+            a.addEventListener('click', () => setTimeout(cerrarSelector, 150));
+            opciones.appendChild(a);
+        });
+
+        capa.querySelector('.wa-chooser-close').addEventListener('click', cerrarSelector);
+        capa.addEventListener('click', (e) => {
+            if (e.target === capa) cerrarSelector();
+        });
+
+        document.body.appendChild(capa);
+        document.body.classList.add('modal-open');
+        document.addEventListener('keydown', teclaSelector);
+        selectorAbierto = capa;
+        capa.querySelector('.btn').focus();
+    }
+
+    document.addEventListener('click', (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        const enlace = e.target.closest('a[href^="https://wa.me/"]');
+        // Los enlaces dentro del selector o con un número específico (data-directo) abren directo
+        if (!enlace || enlace.closest('.wa-chooser') || enlace.hasAttribute('data-directo')) return;
+        e.preventDefault();
+        let mensaje = MENSAJE_AMABLE;
+        try {
+            mensaje = new URL(enlace.href).searchParams.get('text') || MENSAJE_AMABLE;
+        } catch (error) { /* se usa el saludo por defecto */ }
+        abrirSelector(mensaje);
+    });
+
+    // 3. Formulario de contacto
     const form = document.getElementById('contact-form');
     if (!form) return;
 
@@ -504,12 +594,6 @@ document.addEventListener('DOMContentLoaded', () => {
             `*Mapa:* ${enlaceMapa(lugar)}\n` +
             `*Detalles:* ${mensaje}`;
 
-        const url = `https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(textoMensaje)}`;
-        window.open(url, '_blank', 'noopener');
-
-        if (estado) {
-            estado.textContent = 'Abriendo WhatsApp con tu solicitud...';
-            estado.classList.add('show');
-        }
+        abrirSelector(textoMensaje, 'Tu solicitud está lista. ¿A cuál número quieres enviarla?');
     });
 });
