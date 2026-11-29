@@ -3,8 +3,8 @@
 document.addEventListener('DOMContentLoaded', () => {
     // Números del negocio: el cliente elige a cuál escribir
     const NUMEROS = [
-        { numero: "524433514415", texto: "443 351 4415" },
-        { numero: "524432644814", texto: "443 264 4814" }
+        { numero: "524433514415", texto: "443 351 4415", nombre: "Maritza" },
+        { numero: "524432644814", texto: "443 264 4814", nombre: "Mario" }
     ];
     const MENSAJE_AMABLE = "Hola, quiero contratar su servicio";
     const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
@@ -106,10 +106,10 @@ document.addEventListener('DOMContentLoaded', () => {
             '<div class="wa-chooser-box">' +
                 '<button type="button" class="wa-chooser-close" aria-label="Cerrar">&times;</button>' +
                 '<h3 id="wa-chooser-title"></h3>' +
-                '<p>Elige el número al que quieres escribir:</p>' +
+                '<p>Elige con quién quieres hablar:</p>' +
                 '<div class="wa-chooser-options"></div>' +
             '</div>';
-        capa.querySelector('h3').textContent = titulo || '¿A cuál número quieres escribir?';
+        capa.querySelector('h3').textContent = titulo || '¿Con quién quieres hablar?';
 
         const opciones = capa.querySelector('.wa-chooser-options');
         NUMEROS.forEach(n => {
@@ -118,7 +118,8 @@ document.addEventListener('DOMContentLoaded', () => {
             a.href = `https://wa.me/${n.numero}?text=${encodeURIComponent(mensaje)}`;
             a.target = '_blank';
             a.rel = 'noopener noreferrer';
-            a.textContent = 'Escribir al ' + n.texto;
+            a.textContent = 'Escribirle a ' + n.nombre;
+            a.title = n.texto;
             a.addEventListener('click', () => setTimeout(cerrarSelector, 150));
             opciones.appendChild(a);
         });
@@ -594,6 +595,6 @@ document.addEventListener('DOMContentLoaded', () => {
             `*Mapa:* ${enlaceMapa(lugar)}\n` +
             `*Detalles:* ${mensaje}`;
 
-        abrirSelector(textoMensaje, 'Tu solicitud está lista. ¿A cuál número quieres enviarla?');
+        abrirSelector(textoMensaje, 'Tu solicitud está lista. ¿A quién quieres enviarla?');
     });
 });
