@@ -1590,3 +1590,63 @@ body.modal-open {
     background: #25d366;
     animation: ciclo-colores 8s ease-in-out infinite;
 }
+
+/* ==========================================
+   19. PASO 1 COMO ENLACE OCULTO A CONTACTO
+   ========================================== */
+.step-link {
+    display: block;
+    color: inherit;
+    cursor: pointer;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    transition: transform var(--transition-fast), background-color var(--transition-fast),
+                border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.step-link .step-number {
+    transition: transform var(--transition-fast), color var(--transition-fast);
+}
+
+/* Aviso que solo aparece al pasar el cursor, enfocar o presionar */
+.step-link::after {
+    content: "Ir a Contacto \2192";
+    display: block;
+    margin-top: 12px;
+    font-weight: 600;
+    color: var(--accent-hover);
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity var(--transition-fast), transform var(--transition-fast);
+}
+
+.step-link:hover,
+.step-link:focus-visible,
+.step-link:active {
+    background-color: var(--bg-white);
+    border-color: var(--accent-color);
+    box-shadow: 0 10px 28px rgba(201, 162, 75, 0.35);
+    transform: translateY(-6px);
+}
+
+.step-link:hover .step-number,
+.step-link:focus-visible .step-number,
+.step-link:active .step-number {
+    transform: scale(1.18);
+    color: var(--accent-hover);
+}
+
+.step-link:hover::after,
+.step-link:focus-visible::after,
+.step-link:active::after {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@media (prefers-color-scheme: dark) {
+    .step-link:hover,
+    .step-link:focus-visible,
+    .step-link:active {
+        background-color: #221a1e;
+    }
+}

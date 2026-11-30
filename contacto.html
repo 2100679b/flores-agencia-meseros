@@ -138,11 +138,8 @@
                     </div>
                     <div class="form-group">
                         <label for="lugar">Ubicación del evento:</label>
-                        <div class="autocomplete">
-                            <input type="text" id="lugar" name="lugar" required maxlength="150" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lugar-sugerencias" placeholder="Ej. Salón Jardín, Morelia" aria-describedby="hint-lugar err-lugar">
-                            <ul class="suggestions" id="lugar-sugerencias" role="listbox" hidden></ul>
-                        </div>
-                        <small class="field-hint" id="hint-lugar">Escribe el nombre del lugar y la ciudad (ej. Salón Jardín, Morelia) o la dirección completa. Solo atendemos eventos en Michoacán de Ocampo.</small>
+                        <input type="text" id="lugar" name="lugar" required maxlength="150" autocomplete="off" placeholder="Ej. Salón Jardín Las Rosas, Morelia" aria-describedby="hint-lugar err-lugar">
+                        <small class="field-hint" id="hint-lugar">Escribe el nombre del salón o la dirección del evento. Solo atendemos eventos en Michoacán de Ocampo.</small>
                         <p class="field-error" id="err-lugar" role="alert"></p>
                     </div>
                     <div class="form-group">

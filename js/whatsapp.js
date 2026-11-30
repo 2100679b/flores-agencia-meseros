@@ -18,32 +18,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Plazo máximo para agendar (en días a partir de hoy). Cambia este número si quieres ampliarlo.
     const DIAS_MAXIMOS = 14;
 
-    // OPCIONAL: clave de Google Maps Platform (Places API (New) habilitada y restringida a tu dominio).
-    // Si la dejas vacía, las sugerencias se buscan en OpenStreetMap (Photon), que es gratis pero con menos lugares.
-    const GOOGLE_MAPS_API_KEY = "";
 
-    // Zona de búsqueda de sugerencias: Michoacán de Ocampo
-    const BBOX = { west: -103.75, south: 17.90, east: -100.05, north: 20.40 };
 
-    const MUNICIPIOS = [
-        "Acuitzio", "Aguililla", "Álvaro Obregón", "Angamacutiro", "Angangueo", "Apatzingán", "Aporo",
-        "Aquila", "Ario", "Arteaga", "Briseñas", "Buenavista", "Carácuaro", "Charapan", "Charo",
-        "Chavinda", "Cherán", "Chilchota", "Chinicuila", "Chucándiro", "Churintzio", "Churumuco",
-        "Coahuayana", "Coalcomán de Vázquez Pallares", "Coeneo", "Cojumatlán de Régules", "Contepec",
-        "Copándaro", "Cotija", "Cuitzeo", "Ecuandureo", "Epitacio Huerta", "Erongarícuaro",
-        "Gabriel Zamora", "Hidalgo", "Huandacareo", "Huaniqueo", "Huetamo", "Huiramba", "Indaparapeo",
-        "Irimbo", "Ixtlán", "Jacona", "Jiménez", "Jiquilpan", "José Sixto Verduzco", "Juárez",
-        "Jungapeo", "La Huacana", "La Piedad", "Lagunillas", "Lázaro Cárdenas", "Los Reyes", "Madero",
-        "Maravatío", "Marcos Castellanos", "Morelia", "Morelos", "Múgica", "Nahuatzen", "Nocupétaro",
-        "Nuevo Parangaricutiro", "Nuevo Urecho", "Numarán", "Ocampo", "Pajacuarán", "Panindícuaro",
-        "Paracho", "Parácuaro", "Pátzcuaro", "Penjamillo", "Peribán", "Purépero", "Puruándiro",
-        "Queréndaro", "Quiroga", "Sahuayo", "Salvador Escalante", "San Lucas", "Santa Ana Maya",
-        "Senguio", "Susupuato", "Tacámbaro", "Tancítaro", "Tangamandapio", "Tangancícuaro", "Tanhuato",
-        "Taretan", "Tarímbaro", "Tepalcatepec", "Tingambato", "Tingüindín", "Tiquicheo de Nicolás Romero",
-        "Tlalpujahua", "Tlazazalca", "Tocumbo", "Tumbiscatío", "Turicato", "Tuxpan", "Tuzantla",
-        "Tzintzuntzan", "Tzitzio", "Uruapan", "Venustiano Carranza", "Villamar", "Vista Hermosa",
-        "Yurécuaro", "Zacapu", "Zamora", "Zináparo", "Zinapécuaro", "Ziracuaretiro", "Zitácuaro"
-    ];
 
     // Estados y países que NO se atienden (se comparan con los últimos datos de la dirección)
     const FUERA_DE_ZONA = [
@@ -56,8 +32,6 @@ document.addEventListener('DOMContentLoaded', () => {
     ];
 
     const normalizar = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-    const escaparRegex = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const MUNICIPIOS_NORM = MUNICIPIOS.map(normalizar);
 
     // 1. Todos los enlaces de WhatsApp sin mensaje abren el chat con el saludo
     document.querySelectorAll('a[href^="https://wa.me/"]').forEach(enlace => {
@@ -199,20 +173,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     actualizarLimites();
 
-    // ---------- Ubicación: ¿está dentro de Michoacán? ----------
-    let seleccion = null; // { texto, placeId?, lat?, lon? } cuando el cliente elige una sugerencia
-
-    function esMichoacan(texto) {
-        const n = normalizar(texto);
-        const segmentos = n.split(',').map(s => s.trim()).filter(Boolean);
+    // ---------- Ubicación: solo se rechazan lugares que terminan en otro estado o país ----------
+    function esFueraDeZona(texto) {
+        const segmentos = normalizar(texto).split(',').map(t => t.trim()).filter(Boolean);
         while (segmentos.length && segmentos[segmentos.length - 1] === 'mexico') segmentos.pop();
-
-        // Si termina en otro estado o país (ej. "..., Oaxaca"), no se atiende
-        if (segmentos.slice(-2).some(s => FUERA_DE_ZONA.includes(s))) return false;
-
-        if (/(^|[^a-z0-9])(michoacan|mich)($|[^a-z0-9])/.test(n)) return true;
-        return MUNICIPIOS_NORM.some(m =>
-            new RegExp('(^|[^a-z0-9])' + escaparRegex(m) + '($|[^a-z0-9])').test(n));
+        return segmentos.slice(-2).some(t => FUERA_DE_ZONA.includes(t));
     }
 
     // ---------- Validadores: devuelven '' si es válido, o el mensaje de error ----------
@@ -274,12 +239,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function validarLugar() {
         const v = campos.lugar.value.trim();
-        if (!v) return 'Escribe el nombre del lugar o la dirección del evento.';
-        if (v.length < 5) return 'Escribe un poco más: nombre del lugar y ciudad, o la dirección completa.';
+        if (!v) return 'Escribe el nombre del salón o la dirección del evento.';
+        if (v.length < 5) return 'Escribe un poco más: nombre del salón o dirección completa.';
         if (v.length > 150) return 'La ubicación es demasiado larga (máximo 150 caracteres).';
-        if (seleccion && normalizar(seleccion.texto) === normalizar(v)) return '';
-        if (!esMichoacan(v)) {
-            return 'Indica el municipio de Michoacán donde será el evento (ej. "Salón Jardín, Morelia"). Solo atendemos eventos en Michoacán de Ocampo.';
+        if (esFueraDeZona(v)) {
+            return 'Por ahora solo atendemos eventos en Michoacán de Ocampo. Revisa la ubicación que escribiste.';
         }
         return '';
     }
@@ -338,231 +302,9 @@ document.addEventListener('DOMContentLoaded', () => {
         campo.addEventListener('change', reValidar);
     });
 
-    // ---------- Sugerencias de ubicación (solo Michoacán) ----------
-    const lista = document.getElementById('lugar-sugerencias');
-    let sugerencias = [];
-    let activa = -1;
-    let temporizador = null;
-    let controlador = null;
-    let consulta = 0;
-
-    function cerrarLista() {
-        if (!lista) return;
-        lista.hidden = true;
-        lista.innerHTML = '';
-        sugerencias = [];
-        activa = -1;
-        campos.lugar.setAttribute('aria-expanded', 'false');
-        campos.lugar.removeAttribute('aria-activedescendant');
-    }
-
-    function unicos(partes) {
-        const vistos = new Set();
-        return partes.filter(p => {
-            const k = normalizar(p);
-            if (!p || vistos.has(k)) return false;
-            vistos.add(k);
-            return true;
-        });
-    }
-
-    // --- Proveedor 1: Google Places (si hay clave) ---
-    let promesaGoogle = null;
-    let tokenSesion = null;
-
-    function cargarGoogle() {
-        if (!GOOGLE_MAPS_API_KEY) return Promise.resolve(null);
-        if (!promesaGoogle) {
-            promesaGoogle = new Promise((resolve) => {
-                const s = document.createElement('script');
-                s.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(GOOGLE_MAPS_API_KEY) +
-                        '&v=weekly&loading=async&language=es&region=MX';
-                s.async = true;
-                s.onload = async () => {
-                    try {
-                        const lib = await google.maps.importLibrary('places');
-                        resolve(lib);
-                    } catch (e) { resolve(null); }
-                };
-                s.onerror = () => resolve(null);
-                document.head.appendChild(s);
-            });
-        }
-        return promesaGoogle;
-    }
-
-    async function buscarGoogle(texto, lib) {
-        if (!tokenSesion) tokenSesion = new lib.AutocompleteSessionToken();
-        const { suggestions } = await lib.AutocompleteSuggestion.fetchAutocompleteSuggestions({
-            input: texto,
-            language: 'es',
-            region: 'mx',
-            includedRegionCodes: ['mx'],
-            locationRestriction: BBOX,
-            sessionToken: tokenSesion
-        });
-        return suggestions
-            .map(s => s.placePrediction)
-            .filter(Boolean)
-            .map(p => ({
-                principal: p.mainText ? p.mainText.text : p.text.text,
-                secundario: p.secondaryText ? p.secondaryText.text : '',
-                texto: p.text.text,
-                placeId: p.placeId
-            }))
-            .filter(s => /(^|[^a-z])mich/.test(normalizar(s.texto)));
-    }
-
-    // --- Proveedor 2: Photon / OpenStreetMap (gratis, sin clave) ---
-    function convertirPhoton(feature) {
-        const p = feature.properties || {};
-        const coords = feature.geometry && feature.geometry.coordinates;
-        if (!coords || p.countrycode !== 'MX' || !normalizar(p.state).includes('michoac')) return null;
-
-        const calle = [p.street, p.housenumber].filter(Boolean).join(' ');
-        const principal = p.name || calle;
-        if (!principal) return null;
-
-        const ciudad = p.city || p.locality || p.county || '';
-        const secundarias = unicos([
-            p.name ? calle : '',
-            p.district,
-            ciudad,
-            p.county !== ciudad ? p.county : ''
-        ]).filter(t => normalizar(t) !== normalizar(principal));
-
-        return {
-            principal,
-            secundario: unicos([...secundarias, 'Michoacán']).join(', '),
-            texto: unicos([principal, ...secundarias, 'Michoacán']).join(', '),
-            lat: coords[1],
-            lon: coords[0]
-        };
-    }
-
-    async function consultarPhoton(q, senal) {
-        const bbox = `${BBOX.west},${BBOX.south},${BBOX.east},${BBOX.north}`;
-        const url = 'https://photon.komoot.io/api/?limit=10&bbox=' + bbox + '&q=' + encodeURIComponent(q);
-        const respuesta = await fetch(url, { signal: senal });
-        if (!respuesta.ok) throw new Error('HTTP ' + respuesta.status);
-        const datos = await respuesta.json();
-        return (datos.features || []).map(convertirPhoton).filter(Boolean);
-    }
-
-    async function buscarPhoton(texto, senal) {
-        let resultados = await consultarPhoton(texto, senal);
-        // Si no hay nada, reintentamos sin números (ej. "La Zeta Morelia 96.3" -> "La Zeta Morelia")
-        if (!resultados.length && /\d/.test(texto)) {
-            const sinNumeros = texto.split(/\s+/).filter(w => !/\d/.test(w)).join(' ').trim();
-            if (sinNumeros.length >= 3 && sinNumeros !== texto) {
-                resultados = await consultarPhoton(sinNumeros, senal);
-            }
-        }
-        return resultados;
-    }
-
-    function dibujarLista(items, mensajeVacio) {
-        lista.innerHTML = '';
-        if (!items.length) {
-            if (!mensajeVacio) { cerrarLista(); return; }
-            const info = document.createElement('li');
-            info.className = 'sug-info';
-            info.textContent = mensajeVacio;
-            lista.appendChild(info);
-        }
-        items.forEach((s, i) => {
-            const li = document.createElement('li');
-            li.id = 'sug-' + i;
-            li.setAttribute('role', 'option');
-            li.innerHTML = '<span class="sug-main"></span><span class="sug-sub"></span>';
-            li.querySelector('.sug-main').textContent = s.principal;
-            li.querySelector('.sug-sub').textContent = s.secundario;
-            li.addEventListener('mousedown', (e) => {
-                e.preventDefault(); // evita que el campo pierda el foco
-                elegir(i);
-            });
-            lista.appendChild(li);
-        });
-        lista.hidden = false;
-        campos.lugar.setAttribute('aria-expanded', 'true');
-    }
-
-    function marcarActiva(nueva) {
-        const opciones = lista.querySelectorAll('[role="option"]');
-        if (!opciones.length) return;
-        activa = (nueva + opciones.length) % opciones.length;
-        opciones.forEach((o, i) => o.setAttribute('aria-selected', String(i === activa)));
-        campos.lugar.setAttribute('aria-activedescendant', 'sug-' + activa);
-        opciones[activa].scrollIntoView({ block: 'nearest' });
-    }
-
-    function elegir(i) {
-        const s = sugerencias[i];
-        if (!s) return;
-        campos.lugar.value = s.texto;
-        seleccion = { texto: s.texto, placeId: s.placeId, lat: s.lat, lon: s.lon };
-        tokenSesion = null; // nueva sesión de búsqueda para Google
-        cerrarLista();
-        mostrarError('lugar', '');
-    }
-
-    async function buscarSugerencias(texto) {
-        const numero = ++consulta;
-        if (controlador) controlador.abort();
-        controlador = new AbortController();
-
-        try {
-            const lib = await cargarGoogle();
-            const resultados = lib
-                ? await buscarGoogle(texto, lib)
-                : await buscarPhoton(texto, controlador.signal);
-            if (numero !== consulta) return;
-
-            sugerencias = resultados.filter((s, i, arr) =>
-                arr.findIndex(o => normalizar(o.texto) === normalizar(s.texto)) === i).slice(0, 5);
-            activa = -1;
-            dibujarLista(sugerencias, sugerencias.length
-                ? ''
-                : 'No encontramos ese lugar en el mapa. Escribe el nombre y la ciudad (ej. "La Zeta, Morelia") y se enviará tal cual.');
-        } catch (error) {
-            if (error.name === 'AbortError') return;
-            cerrarLista(); // Si falla el servicio, el cliente puede escribir la dirección a mano
-        }
-    }
-
-    if (lista) {
-        campos.lugar.addEventListener('input', () => {
-            // Si cambia el texto después de elegir una sugerencia, ya no es esa ubicación exacta
-            if (seleccion && campos.lugar.value.trim() !== seleccion.texto) seleccion = null;
-            clearTimeout(temporizador);
-            const texto = campos.lugar.value.trim();
-            if (texto.length < 3) {
-                if (controlador) controlador.abort();
-                cerrarLista();
-                return;
-            }
-            temporizador = setTimeout(() => buscarSugerencias(texto), 350);
-        });
-
-        campos.lugar.addEventListener('keydown', (e) => {
-            if (lista.hidden) return;
-            if (e.key === 'ArrowDown') { e.preventDefault(); marcarActiva(activa + 1); }
-            else if (e.key === 'ArrowUp') { e.preventDefault(); marcarActiva(activa - 1); }
-            else if (e.key === 'Enter' && activa >= 0) { e.preventDefault(); elegir(activa); }
-            else if (e.key === 'Escape') { cerrarLista(); }
-        });
-
-        campos.lugar.addEventListener('blur', () => setTimeout(cerrarLista, 150));
-    }
-
+    // Enlace de Google Maps: se busca el texto escrito, acotado a Michoacán
     function enlaceMapa(lugar) {
         const base = 'https://www.google.com/maps/search/?api=1&query=';
-        if (seleccion && seleccion.placeId) {
-            return base + encodeURIComponent(seleccion.texto) + '&query_place_id=' + encodeURIComponent(seleccion.placeId);
-        }
-        if (seleccion && seleccion.lat !== undefined) {
-            return base + encodeURIComponent(`${seleccion.lat},${seleccion.lon}`);
-        }
         const yaDiceMich = /michoac|(^|[^a-z])mich($|[^a-z])/.test(normalizar(lugar));
         return base + encodeURIComponent(yaDiceMich ? lugar : `${lugar}, Michoacán, México`);
     }
@@ -571,7 +313,6 @@ document.addEventListener('DOMContentLoaded', () => {
     form.addEventListener('submit', (e) => {
         e.preventDefault();
         actualizarLimites();
-        cerrarLista();
         if (estado) {
             estado.textContent = '';
             estado.classList.remove('show');
