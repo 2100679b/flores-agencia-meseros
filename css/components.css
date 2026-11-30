@@ -1498,3 +1498,95 @@ body.modal-open {
         color: #f3e9dc;
     }
 }
+
+/* ==========================================
+   16. COLORES ANIMADOS Y BOTONES POR PERSONA
+   ========================================== */
+/* Verde -> rosa -> verde -> azul -> verde, sin parar */
+@keyframes ciclo-colores {
+    0%, 50%, 100% {
+        background-color: #25d366;
+        box-shadow: 0 6px 18px rgba(37, 211, 102, 0.45);
+    }
+    25% {
+        background-color: #f0348f;
+        box-shadow: 0 6px 18px rgba(240, 52, 143, 0.45);
+    }
+    75% {
+        background-color: #2f7fe8;
+        box-shadow: 0 6px 18px rgba(47, 127, 232, 0.45);
+    }
+}
+
+/* Botón "Solicitar por WhatsApp" del inicio */
+.hero-buttons .btn-whatsapp {
+    background: #25d366;
+    animation: ciclo-colores 8s ease-in-out infinite;
+}
+
+/* Botón hamburguesa (celular) */
+.nav-toggle {
+    background-color: #25d366;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 12px;
+    animation: ciclo-colores 8s ease-in-out infinite;
+}
+
+.nav-toggle span {
+    background-color: #ffffff;
+}
+
+/* Botones del selector: Maritza (rosa) y Mario (azul) */
+.wa-chooser-options .wa-maritza {
+    background: linear-gradient(135deg, #ff6bb5 0%, #f0348f 55%, #c9206f 100%);
+    box-shadow: 0 6px 18px rgba(240, 52, 143, 0.45);
+}
+
+.wa-chooser-options .wa-maritza:hover {
+    background: linear-gradient(135deg, #ff80c0 0%, #f84a9f 55%, #d62c7c 100%);
+    box-shadow: 0 10px 24px rgba(240, 52, 143, 0.6);
+}
+
+.wa-chooser-options .wa-mario {
+    background: linear-gradient(135deg, #5aaaff 0%, #2f7fe8 55%, #1c5cbf 100%);
+    box-shadow: 0 6px 18px rgba(47, 127, 232, 0.45);
+}
+
+.wa-chooser-options .wa-mario:hover {
+    background: linear-gradient(135deg, #70b6ff 0%, #4590f0 55%, #2a6bd0 100%);
+    box-shadow: 0 10px 24px rgba(47, 127, 232, 0.6);
+}
+
+/* ==========================================
+   17. WHATSAPP FLOTANTE ANIMADO
+   ========================================== */
+@keyframes ciclo-borde {
+    0%, 50%, 100% {
+        border-color: #25d366;
+    }
+    25% {
+        border-color: #f0348f;
+    }
+    75% {
+        border-color: #2f7fe8;
+    }
+}
+
+.whatsapp-float {
+    background-color: #25d366;
+    animation: ciclo-colores 8s ease-in-out infinite;
+}
+
+/* El aro que pulsa también cambia de color, a la par del botón */
+.whatsapp-float::before {
+    animation: pulso-whatsapp 2.2s ease-out infinite, ciclo-borde 8s ease-in-out infinite;
+}
+
+/* ==========================================
+   18. COTIZAR DEL FOOTER ANIMADO
+   ========================================== */
+.footer-brand .btn-whatsapp {
+    background: #25d366;
+    animation: ciclo-colores 8s ease-in-out infinite;
+}

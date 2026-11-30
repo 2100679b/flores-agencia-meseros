@@ -123,7 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const opciones = capa.querySelector('.wa-chooser-options');
         NUMEROS.forEach(n => {
             const a = document.createElement('a');
-            a.className = 'btn btn-whatsapp';
+            a.className = 'btn btn-whatsapp wa-' + n.nombre.toLowerCase();
             a.href = `https://wa.me/${n.numero}?text=${encodeURIComponent(personalizar(mensaje, n.nombre))}`;
             a.target = '_blank';
             a.rel = 'noopener noreferrer';
